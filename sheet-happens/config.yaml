@@ -1,0 +1,30 @@
+name: Sheet Happens
+version: "0.4.0"
+slug: sheet_happens
+description: Scan to PDF and print from the sidebar using a network printer or an existing Sheet Happens server.
+url: https://github.com/aSauerwein/hassio-addons/tree/main/sheet-happens
+arch:
+  - amd64
+  - aarch64
+startup: application
+boot: auto
+init: true
+ingress: true
+ingress_port: 8080
+ingress_stream: true
+panel_icon: mdi:printer
+panel_title: Sheet Happens
+backup_exclude:
+  - "history/*"
+options:
+  mode: server
+  server_url: ""
+  printer_ip: ""
+  scan_history: false
+  accept_hp_license: false
+schema:
+  mode: list(server|generic|hp_m127fn)
+  server_url: str?
+  printer_ip: str?
+  scan_history: bool
+  accept_hp_license: bool

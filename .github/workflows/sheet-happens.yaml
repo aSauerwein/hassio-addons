@@ -1,0 +1,29 @@
+name: Sheet Happens app
+on:
+  push:
+    paths: ['sheet-happens/**', '.github/workflows/sheet-happens.yaml']
+  pull_request:
+    paths: ['sheet-happens/**', '.github/workflows/sheet-happens.yaml']
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - run: docker build -t sheet-app sheet-happens
+      - name: Test ingress and standalone mode without a printer
+        run: |
+          docker run --rm --network none -v "$PWD/sheet-happens/test_gateway.py:/app/test_gateway.py:ro" sheet-app python -m unittest -v test_gateway
+          docker run --rm --network none -v "$PWD/sheet-happens/test_gateway.py:/app/test_gateway.py:ro" -e SHEET_SERVER=https://server.example.org sheet-app python -m unittest -v test_gateway
+          mkdir -p /tmp/sheet-data
+          echo '{"mode":"generic","printer_ip":"192.0.2.1","scan_history":true}' >/tmp/sheet-data/options.json
+          docker run --name sheet --network none -d -v /tmp/sheet-data:/data sheet-app
+          sleep 4
+          docker logs sheet
+          docker exec sheet python -c "import http.client as h; c=h.HTTPConnection('127.0.0.1',8080); c.request('GET','/'); assert c.getresponse().status==403"

@@ -1,0 +1,16 @@
+configuration:
+  mode:
+    name: Connection mode
+    description: Use server for an existing Sheet Happens installation, generic for eSCL and IPP, or hp_m127fn for the HP LaserJet Pro MFP M127fn.
+  server_url:
+    name: Sheet Happens server URL
+    description: Required in server mode. Use the full base URL, including http or https.
+  printer_ip:
+    name: Printer IPv4 address
+    description: Required in generic and hp_m127fn modes.
+  scan_history:
+    name: Shared 24-hour scan history
+    description: In standalone modes, everyone who can open the app can download the last 24 hours of scans. Server mode follows the existing server.
+  accept_hp_license:
+    name: Accept HP's HPLIP plug-in license
+    description: Required only for hp_m127fn. Review HP's terms before enabling the private driver download.
